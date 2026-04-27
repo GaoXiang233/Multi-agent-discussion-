@@ -3,18 +3,36 @@ from api_client import ModelManager
 from discussion_logic import DiscussionLogic
 from proposal_storage import ProposalStorage
 from judge_evaluator import JudgeEvaluator
+from output_formatter import OutputFormatter
+from environment_checker import run_environment_check
 from datetime import datetime
 import os
+import sys
+import logging
+
+# 配置日志
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler(),
+    ]
+)
+logger = logging.getLogger(__name__)
 
 
 class DiscussionManager:
     """讨论管理器 - 整合所有组件实现完整的讨论流程"""
     
-    def __init__(self, session_file: str = None):
+    def __init__(self, session_file: str = None, max_rounds: int = 5, output_dir: str = "output"):
         if session_file is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            session_file = f"output/discussion_session_{timestamp}.json"
+            # 确保输出目录存在
+            os.makedirs(output_dir, exist_ok=True)
+            session_file = f"{output_dir}/discussion_session_{timestamp}.json"
         
+        self.max_rounds = max_rounds
+        self.output_dir = output_dir
         self.model_manager = ModelManager()
         self.discussion_logic = DiscussionLogic(self.model_manager)
         self.proposal_storage = ProposalStorage(session_file)
@@ -24,10 +42,11 @@ class DiscussionManager:
     def start_discussion(self, problem: str):
         """开始多智能体讨论"""
         print(f"开始讨论问题：{problem}")
+        print(f"最大讨论轮数：{self.max_rounds}")
         
         # 初始化讨论会话
         agents = list(self.model_manager.agents.values())
-        self.session = DiscussionSession(problem, agents)
+        self.session = DiscussionSession(problem, agents, self.max_rounds)
         
         # 第一轮：A和B生成初始方案，不调用裁判
         first_round = self.discussion_logic.first_round_discussion(problem)
@@ -112,6 +131,9 @@ class DiscussionManager:
                     best_round = round_data.round_num
 
         self.session.best_score = best_score
+        self.session.best_round = best_round
+        self.session.best_agent = best_agent
+        
         print(f"\n最佳方案详情：")
         print(f"轮次: 第{best_round}轮")
         print(f"智能体: {best_agent}")
@@ -119,21 +141,132 @@ class DiscussionManager:
         return best_solution
 
 
+def get_user_input_with_validation(
+    prompt: str, 
+    default_value=None, 
+    validation_func=None,
+    error_message: str = "输入无效，请重新输入。"
+):
+    """
+    获取用户输入并进行验证
+    
+    参数:
+        prompt: 提示信息
+        default_value: 默认值（如果用户直接回车则使用此值）
+        validation_func: 验证函数，返回布尔值
+        error_message: 验证失败时显示的错误信息
+    
+    返回:
+        验证通过的用户输入
+    """
+    while True:
+        if default_value is not None:
+            user_input = input(f"{prompt} (默认: {default_value}): ").strip()
+            if not user_input:
+                return default_value
+        else:
+            user_input = input(f"{prompt}: ").strip()
+        
+        if validation_func is None or validation_func(user_input):
+            return user_input
+        else:
+            print(error_message)
+
+
+def validate_max_rounds(input_str: str) -> bool:
+    """验证最大讨论轮数输入"""
+    try:
+        value = int(input_str)
+        return 1 <= value <= 100
+    except ValueError:
+        return False
+
+
 def main():
     """主函数 - 演示如何使用讨论管理器"""
-    # 创建讨论管理器
-    manager = DiscussionManager()
+    # 1. 运行环境检查
+    logger.info("正在检查环境配置...")
+    env_passed, env_results = run_environment_check(auto_fix=True)
+    
+    # 检查是否有严重错误
+    if not env_passed:
+        summary = env_results.get("summary", {})
+        errors = summary.get("errors", [])
+        
+        print("\n" + "!" * 70)
+        print("环境配置检查失败！".center(70))
+        print("!" * 70)
+        print("\n请修复以下问题后重试：")
+        for error in errors:
+            print(f"  - {error}")
+        
+        # 检查是否自动修复了一些问题
+        if env_results.get("auto_fixed"):
+            print("\n✓ 已自动修复以下问题：")
+            for fixed in env_results["auto_fixed"]:
+                print(f"  - {fixed}")
+            print("\n请编辑 .env 文件，填入你的真实API密钥后重新运行。")
+        
+        print("\n" + "!" * 70)
+        
+        # 询问用户是否继续（如果是警告而非错误）
+        user_choice = input("\n是否继续运行？(y/N): ").strip().lower()
+        if user_choice != 'y':
+            logger.info("用户选择退出，程序终止")
+            sys.exit(1)
+        logger.warning("用户选择忽略环境检查错误，继续运行")
+    
+    # 2. 显示系统标题
+    print("\n" + OutputFormatter.format_header(
+        "多智能体讨论系统 v2.0",
+        "Multi-agent Discussion System"
+    ))
+    print()
+    
+    # 让用户输入最大讨论轮数
+    max_rounds_str = get_user_input_with_validation(
+        prompt="请输入最大讨论轮数 (1-100)",
+        default_value=5,
+        validation_func=validate_max_rounds,
+        error_message="请输入 1-100 之间的整数。"
+    )
+    max_rounds = int(max_rounds_str)
     
     # 让用户输入要讨论的问题
-    problem = input("请输入你想讨论的问题: ")
+    problem = get_user_input_with_validation(
+        prompt="请输入你想讨论的问题",
+        default_value=None,
+        validation_func=lambda x: len(x.strip()) > 0,
+        error_message="问题不能为空，请重新输入。"
+    )
+    
+    # 创建讨论管理器
+    manager = DiscussionManager(max_rounds=max_rounds)
+    
+    # 显示讨论配置
+    print()
+    print(OutputFormatter.format_discussion_config(problem, max_rounds))
+    print()
     
     # 开始讨论
+    logger.info("开始讨论流程...")
     best_solution = manager.start_discussion(problem)
+    logger.info("讨论流程结束")
     
-    print("\n" + "="*50)
-    print("讨论结束！")
-    print(f"最佳解决方案：{best_solution}")
-    print("="*50)
+    # 显示讨论过程摘要
+    if manager.session:
+        print(OutputFormatter.format_discussion_summary(manager.session))
+    
+    # 显示最终结论
+    print(OutputFormatter.format_final_conclusion(
+        manager.session,
+        best_solution
+    ))
+    
+    # 显示成功消息
+    print(OutputFormatter.format_success_message(
+        f"讨论结果已保存到: {manager.proposal_storage.session_file}"
+    ))
 
 
 if __name__ == "__main__":
