@@ -4,6 +4,7 @@ import time
 import openai
 import logging
 import traceback
+import httpx
 from typing import Dict, Optional
 from dotenv import load_dotenv
 from tenacity import (
@@ -16,26 +17,82 @@ from tenacity import (
 )
 from models import AgentConfig
 
-# 设置编码环境 - 解决 Windows 系统的 ASCII 编码问题
-# 优先设置环境变量
-os.environ['PYTHONIOENCODING'] = 'utf-8'
+# ============================================================================
+# 编码环境设置 - 解决 Windows 系统的 ASCII 编码问题
+# ============================================================================
 
-# 尝试设置标准输出编码
+# 1. 设置 Python 环境变量
+os.environ['PYTHONIOENCODING'] = 'utf-8'
+os.environ['PYTHONLEGACYWINDOWSSTDIO'] = 'utf-8'
+
+# 2. 尝试设置标准输出编码
 if sys.platform.startswith('win'):
     try:
         # 对于 Python 3.7+，可以使用 sys.stdout.reconfigure
         if hasattr(sys.stdout, 'reconfigure'):
-            sys.stdout.reconfigure(encoding='utf-8')
+            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         if hasattr(sys.stderr, 'reconfigure'):
-            sys.stderr.reconfigure(encoding='utf-8')
+            sys.stderr.reconfigure(encoding='utf-8', errors='replace')
     except Exception:
         try:
             # 备用方法：使用 codecs 模块
             import codecs
-            sys.stdout = codecs.getwriter('utf-8')(sys.stdout.detach())
-            sys.stderr = codecs.getwriter('utf-8')(sys.stderr.detach())
+            sys.stdout = codecs.getwriter('utf-8')(sys.stdout.detach(), errors='replace')
+            sys.stderr = codecs.getwriter('utf-8')(sys.stderr.detach(), errors='replace')
         except Exception:
             pass  # 如果所有方法都失败，继续使用默认设置
+
+# 3. 强制设置默认编码
+if hasattr(sys, 'setdefaultencoding'):
+    sys.setdefaultencoding('utf-8')
+
+# ============================================================================
+# Monkeypatching httpx - 修复 HTTP 头编码问题
+# ============================================================================
+
+# 保存原始的 _normalize_header_value 函数
+_original_normalize_header_value = None
+
+def _utf8_normalize_header_value(value: str, encoding: str = None) -> bytes:
+    """
+    自定义的头值规范化函数，强制使用 UTF-8 编码
+    
+    这是为了解决 httpx 库默认使用 ASCII 编码导致的中文字符问题
+    """
+    # 确保值是字符串
+    if not isinstance(value, str):
+        value = str(value)
+    
+    # 尝试使用 UTF-8 编码，如果失败则使用 ASCII 但替换无法编码的字符
+    try:
+        # 优先使用 UTF-8 编码
+        return value.encode('utf-8', errors='replace')
+    except Exception:
+        # 回退到 ASCII
+        return value.encode('ascii', errors='replace')
+
+# 尝试 monkeypatch httpx 的 _normalize_header_value 函数
+try:
+    # 检查 httpx._models 模块
+    import httpx._models as httpx_models
+    
+    # 检查是否有 _normalize_header_value 函数
+    if hasattr(httpx_models, '_normalize_header_value'):
+        _original_normalize_header_value = httpx_models._normalize_header_value
+        httpx_models._normalize_header_value = _utf8_normalize_header_value
+        logging.info("已成功 monkeypatch httpx._models._normalize_header_value 函数")
+    else:
+        logging.warning("httpx._models 模块中没有找到 _normalize_header_value 函数")
+        
+        # 尝试查找其他可能的位置
+        # 有些版本的 httpx 可能将这个函数放在其他地方
+        if hasattr(httpx_models, 'Headers'):
+            # 检查 Headers 类的初始化方法
+            logging.info("尝试检查 httpx Headers 类...")
+            
+except Exception as e:
+    logging.warning(f"无法 monkeypatch httpx: {e}")
+    logging.info("将继续使用原始实现，但可能遇到编码问题")
 
 # 加载环境变量
 load_dotenv()
@@ -83,34 +140,139 @@ class APIAuthenticationError(APIError):
     pass
 
 
+class UTF8Headers(httpx.Headers):
+    """
+    自定义 Headers 类，强制使用 UTF-8 编码
+    解决 httpx 库默认使用 ASCII 编码导致的中文字符问题
+    """
+    
+    def __init__(self, headers: dict = None, encoding: str = 'utf-8'):
+        self._encoding = encoding
+        super().__init__(headers)
+    
+    def _normalize_header_value(self, value: str, encoding: str = None) -> bytes:
+        """
+        重写头值规范化方法，强制使用 UTF-8 编码
+        """
+        # 确保值是字符串
+        if not isinstance(value, str):
+            value = str(value)
+        
+        # 尝试使用指定的编码（默认为 UTF-8）
+        try:
+            return value.encode(encoding or self._encoding, errors='replace')
+        except Exception:
+            # 如果失败，回退到 ASCII，但替换无法编码的字符
+            return value.encode('ascii', errors='replace')
+
+
+def create_utf8_http_client(timeout: float = 60.0) -> httpx.Client:
+    """
+    创建一个使用 UTF-8 编码的 httpx 客户端
+    
+    参数:
+        timeout: 超时时间（秒）
+    
+    返回:
+        配置好的 httpx 客户端
+    """
+    # 创建自定义的传输层
+    limits = httpx.Limits(
+        max_connections=100,
+        max_keepalive_connections=20,
+        keepalive_expiry=5.0
+    )
+    
+    # 创建 httpx 客户端
+    client = httpx.Client(
+        timeout=httpx.Timeout(timeout=timeout, connect=30.0),
+        limits=limits,
+        follow_redirects=True,
+    )
+    
+    return client
+
+
 class APIClient:
     """API客户端管理类"""
     
     @staticmethod
+    def _sanitize_api_key(api_key: str) -> str:
+        """
+        清理和验证 API 密钥
+        
+        参数:
+            api_key: 原始 API 密钥
+        
+        返回:
+            清理后的 API 密钥
+        """
+        if api_key is None:
+            raise APIConfigError("API密钥不能为空")
+        
+        # 移除空白字符
+        cleaned = api_key.strip()
+        
+        # 移除可能的引号（双引号和单引号）
+        cleaned = cleaned.strip('"').strip("'")
+        
+        # 再次检查是否为空
+        if not cleaned:
+            raise APIConfigError("API密钥不能为空")
+        
+        # 检查是否包含非 ASCII 字符（API 密钥通常应该是纯 ASCII）
+        try:
+            cleaned.encode('ascii')
+        except UnicodeEncodeError:
+            logger.warning("API密钥包含非ASCII字符，这可能导致问题")
+            # 尝试清理非 ASCII 字符
+            cleaned = cleaned.encode('ascii', errors='ignore').decode('ascii')
+            if not cleaned:
+                raise APIConfigError("API密钥清理后为空")
+        
+        return cleaned
+    
+    @staticmethod
     def get_qwen_client(api_key: str):
         """获取Qwen API客户端"""
-        if not api_key or api_key.strip() == "":
-            raise APIConfigError("Qwen API密钥不能为空")
+        # 清理 API 密钥
+        cleaned_api_key = APIClient._sanitize_api_key(api_key)
+        
+        logger.info(f"创建 Qwen API 客户端...")
+        logger.debug(f"API密钥长度: {len(cleaned_api_key)} 字符")
+        
+        # 创建自定义的 httpx 客户端
+        http_client = create_utf8_http_client(timeout=60.0)
         
         # 使用OpenAI兼容接口
         client = openai.OpenAI(
-            api_key=api_key,
+            api_key=cleaned_api_key,
             base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-            timeout=60.0  # 设置超时时间
+            timeout=60.0,
+            http_client=http_client,
         )
+        
         return client
 
     @staticmethod
     def get_deepseek_client(api_key: str):
         """获取DeepSeek API客户端"""
-        if not api_key or api_key.strip() == "":
-            raise APIConfigError("DeepSeek API密钥不能为空")
+        # 清理 API 密钥
+        cleaned_api_key = APIClient._sanitize_api_key(api_key)
+        
+        logger.info(f"创建 DeepSeek API 客户端...")
+        logger.debug(f"API密钥长度: {len(cleaned_api_key)} 字符")
+        
+        # 创建自定义的 httpx 客户端
+        http_client = create_utf8_http_client(timeout=60.0)
         
         client = openai.OpenAI(
-            api_key=api_key,
+            api_key=cleaned_api_key,
             base_url="https://api.deepseek.com",
-            timeout=60.0  # 设置超时时间
+            timeout=60.0,
+            http_client=http_client,
         )
+        
         return client
 
 

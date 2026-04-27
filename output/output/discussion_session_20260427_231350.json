@@ -1,0 +1,74 @@
+[
+  {
+    "round_num": 1,
+    "problem": "我想去上海",
+    "agents_proposals": {
+      "A": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "B": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+    },
+    "judge_evaluation": null,
+    "a_score": null,
+    "b_score": null,
+    "timestamp": "2026-04-27T23:13:50.211121"
+  },
+  {
+    "round_num": 2,
+    "problem": "我想去上海",
+    "agents_proposals": {
+      "A": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "B": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+    },
+    "judge_evaluation": "基于方案详细度分析（备用策略）。方案A包含2个关键词，长度202字符；方案B包含2个关键词，长度202字符。",
+    "a_score": 7.0,
+    "b_score": 7.0,
+    "timestamp": "2026-04-27T23:13:50.937353"
+  },
+  {
+    "round_num": 3,
+    "problem": "我想去上海",
+    "agents_proposals": {
+      "A": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "B": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+    },
+    "judge_evaluation": "基于方案详细度分析（备用策略）。方案A包含2个关键词，长度202字符；方案B包含2个关键词，长度202字符。",
+    "a_score": 7.0,
+    "b_score": 7.0,
+    "timestamp": "2026-04-27T23:13:51.811368"
+  },
+  {
+    "round_num": 4,
+    "problem": "我想去上海",
+    "agents_proposals": {
+      "A": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "B": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+    },
+    "judge_evaluation": "基于方案详细度分析（备用策略）。方案A包含2个关键词，长度202字符；方案B包含2个关键词，长度202字符。",
+    "a_score": 7.0,
+    "b_score": 7.0,
+    "timestamp": "2026-04-27T23:13:52.629939"
+  },
+  {
+    "round_num": 5,
+    "problem": "我想去上海",
+    "agents_proposals": {
+      "A": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "B": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+    },
+    "judge_evaluation": "基于方案详细度分析（备用策略）。方案A包含2个关键词，长度202字符；方案B包含2个关键词，长度202字符。",
+    "a_score": 7.0,
+    "b_score": 7.0,
+    "timestamp": "2026-04-27T23:13:53.454460"
+  },
+  {
+    "round_num": 6,
+    "problem": "我想去上海",
+    "agents_proposals": {
+      "A": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "B": "错误: 编码问题 - 无法处理中文字符。\n建议解决方案:\n1. 设置环境变量: set PYTHONIOENCODING=utf-8\n2. 或使用 PowerShell 7+ 运行程序\n3. 检查控制台是否支持 UTF-8 编码\n技术详情: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+    },
+    "judge_evaluation": "基于方案详细度分析（备用策略）。方案A包含2个关键词，长度202字符；方案B包含2个关键词，长度202字符。",
+    "a_score": 7.0,
+    "b_score": 7.0,
+    "timestamp": "2026-04-27T23:13:54.350720"
+  }
+]
