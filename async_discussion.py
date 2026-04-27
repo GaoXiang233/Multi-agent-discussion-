@@ -28,7 +28,23 @@ class AsyncDiscussionManager:
                 "timestamp": datetime.now().isoformat(),
                 "data": data
             })
-        logger.info(f"[Progress] {event_type}: {json.dumps(data, ensure_ascii=False, default=str)}")
+        
+        try:
+            log_data = json.dumps(data, ensure_ascii=False, default=str)
+        except (UnicodeEncodeError, TypeError):
+            try:
+                log_data = json.dumps(data, ensure_ascii=True, default=str)
+            except:
+                log_data = str(data)
+        
+        try:
+            logger.info(f"[Progress] {event_type}: {log_data}")
+        except UnicodeEncodeError:
+            try:
+                safe_log = log_data.encode('ascii', errors='replace').decode('ascii')
+                logger.info(f"[Progress] {event_type}: {safe_log}")
+            except:
+                pass
     
     async def start_discussion(self, problem: str, max_rounds: int = None) -> Dict[str, Any]:
         if max_rounds is None:

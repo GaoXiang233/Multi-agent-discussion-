@@ -74,3 +74,23 @@
 2026-04-27 21:06:53 - root - INFO - 客户端连接: 7GK83iIFs3rJXO20AAAB
 2026-04-27 21:07:22 - werkzeug - INFO -  * Detected change in 'E:\\tests\\Multi-agent-discussion-\\app.py', reloading
 2026-04-27 21:07:22,646 - werkzeug - INFO -  * Restarting with stat
+2026-04-27 21:17:03 - root - INFO - 环境配置检查通过
+2026-04-27 21:17:03 - root - INFO - 启动Web服务，调试模式: True
+2026-04-27 21:17:03 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.126.25.117:5000
+2026-04-27 21:17:03 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-04-27 21:17:03 - werkzeug - INFO -  * Restarting with stat
+2026-04-27 21:17:04 - root - INFO - 环境配置检查通过
+2026-04-27 21:17:04 - root - INFO - 启动Web服务，调试模式: True
+2026-04-27 21:17:04 - werkzeug - WARNING -  * Debugger is active!
+2026-04-27 21:17:04 - werkzeug - INFO -  * Debugger PIN: 123-153-070
+2026-04-27 21:17:07 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:17:07] "GET / HTTP/1.1" 200 -
+2026-04-27 21:17:08 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:17:08] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-04-27 21:17:08 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:17:08] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-04-27 21:17:08 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:17:08] "GET /api/environment HTTP/1.1" 200 -
+2026-04-27 21:17:08 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:17:08] "GET /api/history?limit=20 HTTP/1.1" 200 -
+2026-04-27 21:17:08 - root - INFO - 客户端连接: d88oNYjJugwynubeAAAB
+2026-04-27 21:17:09 - root - INFO - 客户端连接: b_d6F1eb2_gtKUbTAAAD
+2026-04-27 21:17:15 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:17:15] "GET /api/history/discussion_session_20260427_210344.json HTTP/1.1" 200 -

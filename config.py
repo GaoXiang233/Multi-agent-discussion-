@@ -2,7 +2,6 @@
 import os
 import sys
 import io
-import codecs
 import logging
 from dotenv import load_dotenv
 from typing import Optional, Dict, List
@@ -10,22 +9,46 @@ from typing import Optional, Dict, List
 os.environ['PYTHONIOENCODING'] = 'utf-8'
 os.environ['PYTHONLEGACYWINDOWSSTDIO'] = '0'
 
+
 def setup_utf8_encoding():
     if sys.platform == 'win32':
         try:
-            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-            sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-        except (AttributeError, io.UnsupportedOperation):
-            if hasattr(sys.stdout, 'buffer'):
-                sys.stdout = codecs.getwriter('utf-8')(sys.stdout.buffer, errors='replace')
-                sys.stderr = codecs.getwriter('utf-8')(sys.stderr.buffer, errors='replace')
+            if hasattr(sys.stdout, 'reconfigure'):
+                sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+                sys.stderr.reconfigure(encoding='utf-8', errors='replace')
             else:
-                sys.stdout = codecs.getwriter('utf-8')(sys.stdout, errors='replace')
-                sys.stderr = codecs.getwriter('utf-8')(sys.stderr, errors='replace')
+                if hasattr(sys.stdout, 'buffer'):
+                    sys.stdout = io.TextIOWrapper(
+                        sys.stdout.buffer,
+                        encoding='utf-8',
+                        errors='replace',
+                        line_buffering=True
+                    )
+                    sys.stderr = io.TextIOWrapper(
+                        sys.stderr.buffer,
+                        encoding='utf-8',
+                        errors='replace',
+                        line_buffering=True
+                    )
+        except Exception:
+            pass
+
 
 setup_utf8_encoding()
 
 load_dotenv()
+
+
+class UTF8SafeFormatter(logging.Formatter):
+    def format(self, record):
+        try:
+            return super().format(record)
+        except UnicodeEncodeError:
+            try:
+                record.msg = record.msg.encode('ascii', errors='replace').decode('ascii')
+                return super().format(record)
+            except:
+                return str(record)
 
 
 class UTF8StreamHandler(logging.StreamHandler):
@@ -40,18 +63,30 @@ class UTF8StreamHandler(logging.StreamHandler):
             stream = self.stream
             
             try:
-                if hasattr(stream, 'buffer'):
-                    encoded_msg = (msg + self.terminator).encode('utf-8', errors='replace')
-                    stream.buffer.write(encoded_msg)
-                else:
-                    stream.write(msg + self.terminator)
+                stream.write(msg + self.terminator)
                 self.flush()
-            except (UnicodeEncodeError, TypeError):
+            except UnicodeEncodeError:
                 safe_msg = msg.encode('ascii', errors='replace').decode('ascii')
                 stream.write(safe_msg + self.terminator)
                 self.flush()
+            except Exception:
+                try:
+                    if hasattr(stream, 'buffer'):
+                        encoded = (msg + self.terminator).encode('utf-8', errors='replace')
+                        stream.buffer.write(encoded)
+                        self.flush()
+                except:
+                    pass
         except Exception:
-            self.handleError(record)
+            try:
+                self.handleError(record)
+            except:
+                pass
+
+
+class UTF8FileHandler(logging.FileHandler):
+    def __init__(self, filename, mode='a', encoding='utf-8', delay=False):
+        super().__init__(filename, mode, encoding, delay)
 
 
 def setup_logging():
@@ -61,7 +96,7 @@ def setup_logging():
     for handler in logger_instance.handlers[:]:
         logger_instance.removeHandler(handler)
     
-    formatter = logging.Formatter(
+    formatter = UTF8SafeFormatter(
         '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
         datefmt='%Y-%m-%d %H:%M:%S'
     )
@@ -71,10 +106,13 @@ def setup_logging():
     stream_handler.setFormatter(formatter)
     logger_instance.addHandler(stream_handler)
     
-    file_handler = logging.FileHandler('app.log', encoding='utf-8', mode='a')
-    file_handler.setLevel(logging.INFO)
-    file_handler.setFormatter(formatter)
-    logger_instance.addHandler(file_handler)
+    try:
+        file_handler = UTF8FileHandler('app.log', mode='a', encoding='utf-8')
+        file_handler.setLevel(logging.INFO)
+        file_handler.setFormatter(formatter)
+        logger_instance.addHandler(file_handler)
+    except Exception:
+        pass
     
     return logger_instance
 
