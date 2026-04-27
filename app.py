@@ -1,4 +1,15 @@
+# -*- coding: utf-8 -*-
+import sys
 import os
+
+if sys.platform == 'win32':
+    os.environ['PYTHONIOENCODING'] = 'utf-8'
+    import codecs
+    sys.stdout = codecs.getwriter('utf-8')(sys.stdout.buffer, errors='replace')
+    sys.stderr = codecs.getwriter('utf-8')(sys.stderr.buffer, errors='replace')
+
+from config import Config, logger
+
 import asyncio
 import json
 from threading import Thread
@@ -6,7 +17,6 @@ from flask import Flask, render_template, jsonify, request, send_file, Response
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
 from datetime import datetime
-from config import Config, logger
 from async_discussion import AsyncDiscussionManager
 from history_manager import HistoryManager
 

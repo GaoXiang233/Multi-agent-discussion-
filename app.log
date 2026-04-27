@@ -1,0 +1,76 @@
+2026-04-27 21:03:01,971 - config - INFO - 创建目录: output
+2026-04-27 21:03:01,971 - config - INFO - 环境配置检查通过
+2026-04-27 21:03:01,972 - config - INFO - 启动Web服务，调试模式: True
+2026-04-27 21:03:01,989 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.126.25.117:5000
+2026-04-27 21:03:01,990 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-04-27 21:03:01,990 - werkzeug - INFO -  * Restarting with stat
+2026-04-27 21:03:03,089 - config - INFO - 环境配置检查通过
+2026-04-27 21:03:03,090 - config - INFO - 启动Web服务，调试模式: True
+2026-04-27 21:03:03,101 - werkzeug - WARNING -  * Debugger is active!
+2026-04-27 21:03:03,110 - werkzeug - INFO -  * Debugger PIN: 123-153-070
+2026-04-27 21:03:10,430 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:10] "GET / HTTP/1.1" 200 -
+2026-04-27 21:03:10,641 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:10] "GET /static/js/app.js HTTP/1.1" 200 -
+2026-04-27 21:03:10,642 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:10] "GET /static/css/style.css HTTP/1.1" 200 -
+2026-04-27 21:03:12,990 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:12] "GET /api/environment HTTP/1.1" 200 -
+2026-04-27 21:03:12,991 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:12] "GET /api/history?limit=20 HTTP/1.1" 200 -
+2026-04-27 21:03:13,052 - config - INFO - 客户端连接: UE0nb6hKT0LregjMAAAB
+2026-04-27 21:03:13,067 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:13] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-27 21:03:44,818 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:44] "POST /api/discussion/start HTTP/1.1" 200 -
+2026-04-27 21:03:44,819 - config - INFO - [Progress] session_start: {"problem": "我想要8月去上海旅游，你推荐去哪里", "max_rounds": 5, "session_file": "output/discussion_session_20260427_210344.json"}
+2026-04-27 21:03:44,819 - config - INFO - [Progress] round_start: {"round_num": 1, "phase": "initial_proposals", "message": "第一轮讨论开始：智能体A和B分别生成初始方案"}
+2026-04-27 21:03:44,820 - config - INFO - [Progress] agent_thinking: {"agent": "A", "message": "智能体A正在生成初始方案..."}
+2026-04-27 21:03:45,499 - config - INFO - [Progress] agent_response: {"agent": "A", "message": "智能体A已完成方案"}
+2026-04-27 21:03:45,500 - config - INFO - [Progress] agent_thinking: {"agent": "B", "message": "智能体B正在生成初始方案..."}
+2026-04-27 21:03:45,501 - config - INFO - [Progress] round_complete: {"round_num": 1, "phase": "initial_proposals", "proposals": {"A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"}}
+2026-04-27 21:03:45,501 - config - INFO - [Progress] round_start: {"round_num": 2, "phase": "integration", "message": "第2轮讨论开始：智能体互相整合方案"}
+2026-04-27 21:03:45,501 - config - INFO - [Progress] agent_thinking: {"agent": "A", "message": "智能体A正在整合B的方案..."}
+2026-04-27 21:03:45,960 - config - INFO - [Progress] agent_response: {"agent": "A", "message": "智能体A已完成整合"}
+2026-04-27 21:03:45,960 - config - INFO - [Progress] agent_thinking: {"agent": "B", "message": "智能体B正在整合A的方案..."}
+2026-04-27 21:03:45,960 - config - INFO - [Progress] judge_start: {"round_num": 2, "message": "裁判开始评估方案"}
+2026-04-27 21:03:46,222 - config - INFO - [Progress] judge_complete: {"round_num": 2, "a_score": 0, "b_score": 0, "best_score": 0, "reason": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)"}
+2026-04-27 21:03:46,223 - config - INFO - [Progress] round_complete: {"round_num": 2, "phase": "complete", "proposals": {"A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"}, "scores": {"A": 0, "B": 0}}
+2026-04-27 21:03:46,225 - config - INFO - [Progress] round_start: {"round_num": 3, "phase": "integration", "message": "第3轮讨论开始：智能体互相整合方案"}
+2026-04-27 21:03:46,225 - config - INFO - [Progress] agent_thinking: {"agent": "A", "message": "智能体A正在整合B的方案..."}
+2026-04-27 21:03:46,660 - config - INFO - [Progress] agent_response: {"agent": "A", "message": "智能体A已完成整合"}
+2026-04-27 21:03:46,661 - config - INFO - [Progress] agent_thinking: {"agent": "B", "message": "智能体B正在整合A的方案..."}
+2026-04-27 21:03:46,661 - config - INFO - [Progress] judge_start: {"round_num": 3, "message": "裁判开始评估方案"}
+2026-04-27 21:03:46,879 - config - INFO - [Progress] judge_complete: {"round_num": 3, "a_score": 0, "b_score": 0, "best_score": 0, "reason": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)"}
+2026-04-27 21:03:46,881 - config - INFO - [Progress] round_complete: {"round_num": 3, "phase": "complete", "proposals": {"A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"}, "scores": {"A": 0, "B": 0}}
+2026-04-27 21:03:46,882 - config - INFO - [Progress] round_start: {"round_num": 4, "phase": "integration", "message": "第4轮讨论开始：智能体互相整合方案"}
+2026-04-27 21:03:46,882 - config - INFO - [Progress] agent_thinking: {"agent": "A", "message": "智能体A正在整合B的方案..."}
+2026-04-27 21:03:47,304 - config - INFO - [Progress] agent_response: {"agent": "A", "message": "智能体A已完成整合"}
+2026-04-27 21:03:47,305 - config - INFO - [Progress] agent_thinking: {"agent": "B", "message": "智能体B正在整合A的方案..."}
+2026-04-27 21:03:47,305 - config - INFO - [Progress] judge_start: {"round_num": 4, "message": "裁判开始评估方案"}
+2026-04-27 21:03:47,520 - config - INFO - [Progress] judge_complete: {"round_num": 4, "a_score": 0, "b_score": 0, "best_score": 0, "reason": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)"}
+2026-04-27 21:03:47,521 - config - INFO - [Progress] round_complete: {"round_num": 4, "phase": "complete", "proposals": {"A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"}, "scores": {"A": 0, "B": 0}}
+2026-04-27 21:03:47,521 - config - INFO - [Progress] round_start: {"round_num": 5, "phase": "integration", "message": "第5轮讨论开始：智能体互相整合方案"}
+2026-04-27 21:03:47,521 - config - INFO - [Progress] agent_thinking: {"agent": "A", "message": "智能体A正在整合B的方案..."}
+2026-04-27 21:03:48,594 - config - INFO - [Progress] agent_response: {"agent": "A", "message": "智能体A已完成整合"}
+2026-04-27 21:03:48,594 - config - INFO - [Progress] agent_thinking: {"agent": "B", "message": "智能体B正在整合A的方案..."}
+2026-04-27 21:03:48,596 - config - INFO - [Progress] judge_start: {"round_num": 5, "message": "裁判开始评估方案"}
+2026-04-27 21:03:49,118 - config - INFO - [Progress] judge_complete: {"round_num": 5, "a_score": 0, "b_score": 0, "best_score": 0, "reason": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)"}
+2026-04-27 21:03:49,164 - config - INFO - [Progress] round_complete: {"round_num": 5, "phase": "complete", "proposals": {"A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)", "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"}, "scores": {"A": 0, "B": 0}}
+2026-04-27 21:03:49,167 - config - INFO - [Progress] selecting_best: {"message": "已达最大轮数，选择最优方案"}
+2026-04-27 21:03:49,173 - config - INFO - [Progress] discussion_complete: {"status": "completed", "problem": "我想要8月去上海旅游，你推荐去哪里", "total_rounds": 5, "best_score": 0, "best_solution": "", "session_file": "output/discussion_session_20260427_210344.json", "rounds": [{"round_num": 1, "a_score": null, "b_score": null, "has_judge": false}, {"round_num": 2, "a_score": 0, "b_score": 0, "has_judge": true}, {"round_num": 3, "a_score": 0, "b_score": 0, "has_judge": true}, {"round_num": 4, "a_score": 0, "b_score": 0, "has_judge": true}, {"round_num": 5, "a_score": 0, "b_score": 0, "has_judge": true}]}
+2026-04-27 21:03:49,192 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:49] "GET /api/history?limit=20 HTTP/1.1" 200 -
+2026-04-27 21:03:54,885 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:54] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-04-27 21:03:54,899 - werkzeug - INFO - 127.0.0.1 - - [27/Apr/2026 21:03:54] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-04-27 21:06:33,541 - werkzeug - INFO -  * Detected change in 'E:\\tests\\Multi-agent-discussion-\\config.py', reloading
+2026-04-27 21:06:33,736 - werkzeug - INFO -  * Restarting with stat
+2026-04-27 21:06:34 - root - INFO - 环境配置检查通过
+2026-04-27 21:06:34 - root - INFO - 启动Web服务，调试模式: True
+2026-04-27 21:06:34 - werkzeug - WARNING -  * Debugger is active!
+2026-04-27 21:06:34 - werkzeug - INFO -  * Debugger PIN: 123-153-070
+2026-04-27 21:06:35 - root - INFO - 客户端连接: J-zZYT0QfCI3i1KtAAAB
+2026-04-27 21:06:52 - werkzeug - INFO -  * Detected change in 'E:\\tests\\Multi-agent-discussion-\\app.py', reloading
+2026-04-27 21:06:52,202 - werkzeug - INFO -  * Restarting with stat
+2026-04-27 21:06:53 - root - INFO - 环境配置检查通过
+2026-04-27 21:06:53 - root - INFO - 启动Web服务，调试模式: True
+2026-04-27 21:06:53 - werkzeug - WARNING -  * Debugger is active!
+2026-04-27 21:06:53 - werkzeug - INFO -  * Debugger PIN: 123-153-070
+2026-04-27 21:06:53 - root - INFO - 客户端连接: 7GK83iIFs3rJXO20AAAB
+2026-04-27 21:07:22 - werkzeug - INFO -  * Detected change in 'E:\\tests\\Multi-agent-discussion-\\app.py', reloading
+2026-04-27 21:07:22,646 - werkzeug - INFO -  * Restarting with stat
