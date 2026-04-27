@@ -1,0 +1,68 @@
+{
+  "problem": "我想要8月去上海旅游，你推荐去哪里",
+  "max_rounds": 5,
+  "best_solution": "",
+  "best_score": 0,
+  "rounds": [
+    {
+      "round_num": 1,
+      "problem": "我想要8月去上海旅游，你推荐去哪里",
+      "agents_proposals": {
+        "A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+        "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+      },
+      "judge_evaluation": null,
+      "a_score": null,
+      "b_score": null,
+      "timestamp": "2026-04-27T21:03:44.820532"
+    },
+    {
+      "round_num": 2,
+      "problem": "我想要8月去上海旅游，你推荐去哪里",
+      "agents_proposals": {
+        "A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+        "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+      },
+      "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "a_score": 0,
+      "b_score": 0,
+      "timestamp": "2026-04-27T21:03:45.502175"
+    },
+    {
+      "round_num": 3,
+      "problem": "我想要8月去上海旅游，你推荐去哪里",
+      "agents_proposals": {
+        "A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+        "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+      },
+      "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "a_score": 0,
+      "b_score": 0,
+      "timestamp": "2026-04-27T21:03:46.225864"
+    },
+    {
+      "round_num": 4,
+      "problem": "我想要8月去上海旅游，你推荐去哪里",
+      "agents_proposals": {
+        "A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+        "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+      },
+      "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "a_score": 0,
+      "b_score": 0,
+      "timestamp": "2026-04-27T21:03:46.882019"
+    },
+    {
+      "round_num": 5,
+      "problem": "我想要8月去上海旅游，你推荐去哪里",
+      "agents_proposals": {
+        "A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+        "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+      },
+      "judge_evaluation": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "a_score": 0,
+      "b_score": 0,
+      "timestamp": "2026-04-27T21:03:47.521915"
+    }
+  ]
+}

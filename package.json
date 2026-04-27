@@ -1,0 +1,22 @@
+{
+  "name": "multi-agent-discussion",
+  "version": "2.0.0",
+  "description": "多智能体讨论系统 - Multi-agent Discussion System with Web UI",
+  "main": "app.py",
+  "scripts": {
+    "dev": "python app.py",
+    "start": "python app.py",
+    "test": "python test_main.py"
+  },
+  "keywords": [
+    "multi-agent",
+    "ai-discussion",
+    "flask",
+    "web-ui"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "python": ">=3.12.0"
+  }
+}
