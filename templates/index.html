@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多智能体讨论系统 - Multi-agent Discussion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <h1>🤖 多智能体讨论系统</h1>
+                <span class="subtitle">Multi-agent Discussion System</span>
+            </div>
+            <div class="header-right">
+                <div id="connection-status" class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">连接中...</span>
+                </div>
+                <div id="env-status" class="env-indicator">
+                    <span class="env-text">环境检查中...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <aside class="sidebar-left">
+                <div class="sidebar-section">
+                    <h3>📊 系统状态</h3>
+                    <div class="status-cards">
+                        <div class="status-card">
+                            <div class="card-icon">🧠</div>
+                            <div class="card-info">
+                                <div class="card-title">智能体A</div>
+                                <div class="card-value" id="agent-a-status">检查中</div>
+                            </div>
+                        </div>
+                        <div class="status-card">
+                            <div class="card-icon">🤖</div>
+                            <div class="card-info">
+                                <div class="card-title">智能体B</div>
+                                <div class="card-value" id="agent-b-status">检查中</div>
+                            </div>
+                        </div>
+                        <div class="status-card">
+                            <div class="card-icon">⚖️</div>
+                            <div class="card-info">
+                                <div class="card-title">裁判C</div>
+                                <div class="card-value" id="agent-c-status">检查中</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>📋 讨论控制</h3>
+                    <div class="control-panel">
+                        <div class="input-group">
+                            <label for="problem-input">讨论问题</label>
+                            <textarea id="problem-input" placeholder="请输入您想要讨论的问题..."></textarea>
+                        </div>
+                        <div class="input-group">
+                            <label for="max-rounds">最大讨论轮数</label>
+                            <select id="max-rounds">
+                                <option value="3">3轮</option>
+                                <option value="5" selected>5轮</option>
+                                <option value="10">10轮</option>
+                            </select>
+                        </div>
+                        <div class="action-buttons">
+                            <button id="start-btn" class="btn btn-primary">
+                                <span class="btn-icon">▶️</span> 开始讨论
+                            </button>
+                            <button id="stop-btn" class="btn btn-danger" disabled>
+                                <span class="btn-icon">⏹️</span> 停止讨论
+                            </button>
+                            <button id="clear-btn" class="btn btn-secondary">
+                                <span class="btn-icon">🗑️</span> 清空结果
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>📁 历史记录</h3>
+                    <div id="history-list" class="history-list">
+                        <div class="loading-text">加载历史记录...</div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="main-panel">
+                <div class="panel-header">
+                    <div class="progress-bar-container">
+                        <div class="progress-info">
+                            <span id="progress-text">等待开始讨论...</span>
+                            <span id="round-indicator">轮次: 0/0</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="discussion-area">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="live">
+                            <span class="tab-icon">📺</span> 实时讨论
+                        </button>
+                        <button class="tab-btn" data-tab="compare">
+                            <span class="tab-icon">📊</span> 方案对比
+                        </button>
+                        <button class="tab-btn" data-tab="logs">
+                            <span class="tab-icon">📝</span> 讨论日志
+                        </button>
+                        <button class="tab-btn" data-tab="result">
+                            <span class="tab-icon">🏆</span> 最终结果
+                        </button>
+                    </div>
+
+                    <div class="tab-content">
+                        <div id="tab-live" class="tab-panel active">
+                            <div class="live-discussion">
+                                <div class="discussion-agents">
+                                    <div class="agent-column agent-a">
+                                        <div class="agent-header">
+                                            <span class="agent-icon">🧠</span>
+                                            <span class="agent-name">智能体 A</span>
+                                            <span class="agent-model">qwen-max</span>
+                                        </div>
+                                        <div id="agent-a-content" class="agent-content">
+                                            <div class="waiting-indicator">
+                                                <div class="loading-spinner"></div>
+                                                <p>等待开始讨论...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="agent-column judge">
+                                        <div class="agent-header">
+                                            <span class="agent-icon">⚖️</span>
+                                            <span class="agent-name">裁判 C</span>
+                                            <span class="agent-model">qwen-turbo</span>
+                                        </div>
+                                        <div id="judge-content" class="agent-content">
+                                            <div class="waiting-indicator">
+                                                <p>等待评判...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="agent-column agent-b">
+                                        <div class="agent-header">
+                                            <span class="agent-icon">🤖</span>
+                                            <span class="agent-name">智能体 B</span>
+                                            <span class="agent-model">deepseek-chat</span>
+                                        </div>
+                                        <div id="agent-b-content" class="agent-content">
+                                            <div class="waiting-indicator">
+                                                <div class="loading-spinner"></div>
+                                                <p>等待开始讨论...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-compare" class="tab-panel">
+                            <div class="compare-view">
+                                <div class="compare-header">
+                                    <div class="round-selector">
+                                        <label>选择轮次:</label>
+                                        <select id="compare-round-select">
+                                            <option value="">暂无数据</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="compare-content">
+                                    <div class="compare-column">
+                                        <div class="compare-agent-header a-header">
+                                            <span class="agent-icon">🧠</span>
+                                            <span class="agent-name">智能体 A</span>
+                                            <span id="compare-a-score" class="score-badge">-</span>
+                                        </div>
+                                        <div id="compare-a-content" class="compare-proposal">
+                                            <p class="empty-text">选择轮次查看方案</p>
+                                        </div>
+                                    </div>
+                                    <div class="compare-column">
+                                        <div class="compare-agent-header b-header">
+                                            <span class="agent-icon">🤖</span>
+                                            <span class="agent-name">智能体 B</span>
+                                            <span id="compare-b-score" class="score-badge">-</span>
+                                        </div>
+                                        <div id="compare-b-content" class="compare-proposal">
+                                            <p class="empty-text">选择轮次查看方案</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-logs" class="tab-panel">
+                            <div class="logs-view">
+                                <div class="logs-toolbar">
+                                    <button id="clear-logs-btn" class="btn btn-small btn-secondary">
+                                        清空日志
+                                    </button>
+                                    <button id="export-logs-btn" class="btn btn-small btn-primary">
+                                        导出日志
+                                    </button>
+                                </div>
+                                <div id="logs-container" class="logs-container">
+                                    <div class="log-entry log-info">
+                                        <span class="log-time">[系统]</span>
+                                        <span class="log-message">欢迎使用多智能体讨论系统</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-result" class="tab-panel">
+                            <div class="result-view">
+                                <div id="result-placeholder" class="result-placeholder">
+                                    <div class="placeholder-icon">🏆</div>
+                                    <h3>暂无结果</h3>
+                                    <p>开始讨论后，最终结果将在此显示</p>
+                                </div>
+                                <div id="result-content" class="result-content" style="display: none;">
+                                    <div class="result-header">
+                                        <h2>最佳解决方案</h2>
+                                        <div class="result-meta">
+                                            <span id="result-round" class="meta-item">轮次: -</span>
+                                            <span id="result-score" class="meta-item score-high">评分: -/10</span>
+                                            <span id="result-agent" class="meta-item">智能体: -</span>
+                                        </div>
+                                    </div>
+                                    <div id="result-solution" class="result-solution"></div>
+                                    <div class="result-actions">
+                                        <button id="export-result-btn" class="btn btn-primary">
+                                            <span class="btn-icon">📥</span> 导出报告
+                                        </button>
+                                        <button id="download-json-btn" class="btn btn-secondary">
+                                            <span class="btn-icon">📄</span> 下载JSON
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
