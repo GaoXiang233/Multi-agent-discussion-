@@ -26,13 +26,23 @@ class DiscussionRound:
 
 class DiscussionSession:
     """讨论会话管理"""
-    def __init__(self, problem: str, agents: List[AgentConfig]):
+    def __init__(self, problem: str, agents: List[AgentConfig], max_rounds: int = 5):
         self.problem = problem
         self.agents = {agent.name: agent for agent in agents}
         self.rounds: List[DiscussionRound] = []
-        self.max_rounds = 5
+        self.max_rounds = self._validate_max_rounds(max_rounds)
         self.best_solution: Optional[str] = None
         self.best_score: Optional[float] = None
+        self.best_round: Optional[int] = None
+        self.best_agent: Optional[str] = None
+    
+    def _validate_max_rounds(self, max_rounds: int) -> int:
+        """验证最大讨论轮数的有效性"""
+        if max_rounds < 1:
+            return 1
+        elif max_rounds > 100:
+            return 100
+        return max_rounds
 
     def add_round(self, discussion_round: DiscussionRound):
         self.rounds.append(discussion_round)
@@ -44,6 +54,8 @@ class DiscussionSession:
             "max_rounds": self.max_rounds,
             "best_solution": self.best_solution,
             "best_score": self.best_score,
+            "best_round": self.best_round,
+            "best_agent": self.best_agent,
             "rounds": [
                 {
                     "round_num": r.round_num,
