@@ -1,0 +1,14 @@
+[
+  {
+    "round_num": 1,
+    "problem": "我想8月去上海，我应该去哪里玩",
+    "agents_proposals": {
+      "A": "错误: 'ascii' codec can't encode characters in position 7-15: ordinal not in range(128)",
+      "B": "错误: 'ascii' codec can't encode characters in position 7-11: ordinal not in range(128)"
+    },
+    "judge_evaluation": null,
+    "a_score": null,
+    "b_score": null,
+    "timestamp": "2026-04-27T23:01:32.345803"
+  }
+]
